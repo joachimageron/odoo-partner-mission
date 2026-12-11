@@ -9,30 +9,17 @@ jobs:
   odoo-tests:
     name: Odoo 20 — TransactionCase (partner_mission)
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17-alpine
-        env:
-          POSTGRES_USER: odoo
-          POSTGRES_PASSWORD: odoo
-          POSTGRES_DB: postgres
-        options: >-
-          --health-cmd="pg_isready -U odoo -d postgres"
-          --health-interval=5s
-          --health-timeout=5s
-          --health-retries=10
     steps:
       - uses: actions/checkout@v4
       - name: Installer partner_mission et lancer les tests Odoo 20
         run: |
-          NETWORK=$(docker inspect --format='{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}' "${{ job.services.postgres.id }}")
-          docker run --rm --network "$NETWORK" \
-            -e HOST="${{ job.services.postgres.id }}" -e USER=odoo -e PASSWORD=odoo \
-            -v "$GITHUB_WORKSPACE/addons:/mnt/extra-addons:ro" \
-            odoo:20.0-20261015 \
+          docker compose run --rm odoo \
             odoo -d test_partner_mission \
                  --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons \
                  -i partner_mission --test-tags /partner_mission --stop-after-init --no-http --log-level=test
+      - name: Nettoyage conteneurs
+        if: always()
+        run: docker compose down -v
 
   json2-client:
     name: Client TypeScript /json/2/ — Tests & typecheck
