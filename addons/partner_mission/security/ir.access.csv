@@ -1,0 +1,7 @@
+id,name,model_id,group_id/id,operation,domain
+access_partner_mission_user,partner.mission consultant (ses missions),partner.mission,partner_mission.group_partner_mission_user,cru,"[('user_id', '=', user.id)]"
+access_partner_mission_manager,partner.mission responsable (toutes),partner.mission,partner_mission.group_partner_mission_manager,crud,
+access_partner_mission_multi_company,partner.mission restriction multi-sociétés,partner.mission,,crud,"[('company_id', 'in', company_ids)]"
+access_partner_mission_line_user,partner.mission.line consultant (ses missions),partner.mission.line,partner_mission.group_partner_mission_user,crud,"[('mission_id.user_id', '=', user.id)]"
+access_partner_mission_line_manager,partner.mission.line responsable (toutes),partner.mission.line,partner_mission.group_partner_mission_manager,crud,
+access_partner_mission_line_multi_company,partner.mission.line restriction multi-sociétés,partner.mission.line,,crud,"[('company_id', 'in', company_ids)]"

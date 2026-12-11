@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_mission_list" model="ir.ui.view">
+        <field name="name">partner.mission.list</field>
+        <field name="model">partner.mission</field>
+        <field name="arch" type="xml">
+            <list default_order="date_start desc, id desc"
+                  decoration-muted="state == 'cancel'"
+                  decoration-success="state == 'invoiced'"
+                  decoration-info="state == 'in_progress'"
+                  decoration-warning="consumption_rate > 100 and state == 'in_progress'">
+                <field name="name"/>
+                <field name="title"/>
+                <field name="partner_id"/>
+                <field name="end_client_name" optional="show"/>
+                <field name="odoo_version" optional="show"/>
+                <field name="user_id" widget="many2one_avatar_user"/>
+                <field name="budget_days" sum="Total vendu"/>
+                <field name="logged_days" sum="Total saisi"/>
+                <field name="consumption_rate" widget="progressbar" optional="show"/>
+                <field name="daily_rate" optional="hide"/>
+                <field name="amount_total" sum="Total HT"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+                <field name="state" widget="badge"
+                       decoration-info="state == 'in_progress'"
+                       decoration-primary="state == 'done'"
+                       decoration-success="state == 'invoiced'"
+                       decoration-muted="state in ('draft', 'cancel')"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_partner_mission_kanban" model="ir.ui.view">
+        <field name="name">partner.mission.kanban</field>
+        <field name="model">partner.mission</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" class="o_kanban_small_column" quick_create="false">
+                <field name="currency_id"/>
+                <field name="consumption_rate"/>
+                <field name="state"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between align-items-baseline gap-2">
+                            <field name="name" class="fw-bold text-muted small"/>
+                            <span class="badge rounded-pill text-bg-light">
+                                <field name="odoo_version"/>
+                            </span>
+                        </div>
+                        <field name="title" class="fw-bold fs-6"/>
+                        <field name="partner_id" class="small"/>
+                        <div class="small text-muted" t-if="record.end_client_name.raw_value">
+                            Client final : <field name="end_client_name"/>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center small mt-2">
+                            <span>
+                                <field name="logged_days"/> / <field name="budget_days"/> j
+                            </span>
+                            <strong class="text-primary">
+                                <field name="amount_total" widget="monetary"/>
+                            </strong>
+                        </div>
+                        <footer class="pt-1 d-flex justify-content-between align-items-center">
+                            <field name="activity_ids" widget="kanban_activity"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_partner_mission_form" model="ir.ui.view">
+        <field name="name">partner.mission.form</field>
+        <field name="model">partner.mission</field>
+        <field name="arch" type="xml">
+            <form string="Mission de sous-traitance">
+                <header>
+                    <button name="action_start" type="object" string="Démarrer"
+                            class="oe_highlight" invisible="state != 'draft'"/>
+                    <button name="action_done" type="object" string="Clôturer"
+                            class="oe_highlight" invisible="state != 'in_progress'"/>
+                    <button name="action_mark_invoiced" type="object" string="Marquer facturée"
+                            class="oe_highlight" invisible="state != 'done'"/>
+                    <button name="action_print_cra" type="object" string="Imprimer CRA (PDF)"
+                            invisible="state == 'cancel'"/>
+                    <button name="action_reset_draft" type="object" string="Repasser en brouillon"
+                            invisible="state not in ('done', 'cancel')"/>
+                    <button name="action_cancel" type="object" string="Annuler"
+                            invisible="state in ('invoiced', 'cancel')"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,in_progress,done,invoiced"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Facturée" invisible="state != 'invoiced'"/>
+                    <widget name="web_ribbon" title="Annulée" bg_color="text-bg-danger"
+                            invisible="state != 'cancel'"/>
+                    <field name="active" invisible="1"/>
+                    <field name="currency_id" invisible="1"/>
+                    <div class="oe_title">
+                        <span class="text-muted small"><field name="name"/></span>
+                        <h1><field name="title" placeholder="Ex. Connecteur API facturation + rapport QWeb"/></h1>
+                    </div>
+
+                    <!-- Widget OWL 3 : jauge de consommation budget & bascule Jours / HT -->
+                    <div class="mb-3">
+                        <field name="consumption_rate" widget="mission_budget_gauge" readonly="1" nolabel="1"/>
+                    </div>
+
+                    <group>
+                        <group string="Cadrage">
+                            <field name="partner_id" readonly="state in ('done', 'invoiced')"/>
+                            <field name="end_client_name" readonly="state in ('done', 'invoiced')"/>
+                            <field name="odoo_version" readonly="state in ('done', 'invoiced')"/>
+                            <field name="user_id" widget="many2one_avatar_user"/>
+                            <field name="company_id" groups="base.group_multi_company"
+                                   readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Budget &amp; dates">
+                            <field name="billing_mode" widget="radio" options="{'horizontal': true}"
+                                   readonly="state in ('done', 'invoiced')"/>
+                            <field name="daily_rate" readonly="state in ('done', 'invoiced')"/>
+                            <field name="budget_days" readonly="state in ('done', 'invoiced')"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Interventions (CRA)" name="lines">
+                            <field name="line_ids" readonly="state in ('invoiced', 'cancel')">
+                                <list editable="bottom">
+                                    <field name="date"/>
+                                    <field name="ticket_ref"/>
+                                    <field name="category"/>
+                                    <field name="name"/>
+                                    <field name="days_spent" sum="Total jours"/>
+                                    <field name="billable"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer">
+                                <field name="logged_days"/>
+                                <field name="billable_days"/>
+                                <field name="remaining_days"/>
+                                <field name="amount_total" class="oe_subtotal_footer_separator"/>
+                            </group>
+                        </page>
+                        <page string="Périmètre &amp; livrables" name="notes">
+                            <field name="notes" nolabel="1"
+                                   placeholder="Spécifications convenues, dépôt Git/Odoo.sh, critères d'acceptation…"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_partner_mission_search" model="ir.ui.view">
+        <field name="name">partner.mission.search</field>
+        <field name="model">partner.mission</field>
+        <field name="arch" type="xml">
+            <search string="Missions">
+                <field name="name"/>
+                <field name="title"/>
+                <field name="partner_id"/>
+                <field name="end_client_name"/>
+                <field name="user_id"/>
+                <filter name="my_missions" string="Mes missions" domain="[('user_id', '=', uid)]"/>
+                <separator/>
+                <filter name="in_progress" string="En cours" domain="[('state', '=', 'in_progress')]"/>
+                <filter name="to_invoice" string="Terminées à facturer" domain="[('state', '=', 'done')]"/>
+                <filter name="over_budget" string="Budget dépassé" domain="[('consumption_rate', '>', 100)]"/>
+                <separator/>
+                <filter name="archived" string="Archivées" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_partner" string="Partenaire" context="{'group_by': 'partner_id'}"/>
+                    <filter name="group_state" string="Statut" context="{'group_by': 'state'}"/>
+                    <filter name="group_version" string="Version Odoo" context="{'group_by': 'odoo_version'}"/>
+                    <filter name="group_user" string="Consultant" context="{'group_by': 'user_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_partner_missions" model="ir.actions.act_window">
+        <field name="name">Missions</field>
+        <field name="path">missions</field>
+        <field name="res_model">partner.mission</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_partner_mission_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Crée ta première mission de sous-traitance technique
+            </p>
+            <p>
+                Suis les jours consommés, le TJM et imprime un compte-rendu d'activité (CRA) PDF pour le partenaire.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_partner_mission_root" name="Missions CRA"
+              groups="partner_mission.group_partner_mission_user" sequence="25"/>
+    <menuitem id="menu_partner_mission_list" name="Missions"
+              parent="menu_partner_mission_root" action="action_partner_missions" sequence="1"/>
+</odoo>

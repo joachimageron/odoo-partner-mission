@@ -1,0 +1,17 @@
+{
+  "name": "odoo-json2-client",
+  "private": true,
+  "type": "module",
+  "description": "Client TypeScript minimal (0 dépendance runtime) pour l'API /json/2/ d'Odoo 19/20 avec rotation de clé API",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.0"
+  }
+}

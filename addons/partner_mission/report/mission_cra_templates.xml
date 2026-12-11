@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="report_mission_cra_document">
+        <t t-set="o" t-value="o.with_context(lang=o.partner_id.lang)"/>
+        <t t-set="address">
+            <div class="mb-1 text-uppercase small text-muted fw-bold">Partenaire / Donneur d'ordre</div>
+            <div t-field="o.partner_id"
+                 t-options='{"widget": "contact", "fields": ["address", "name", "email", "phone"], "no_marker": True}'/>
+            <p t-if="o.partner_id.vat" class="mb-0 small">
+                TVA : <span t-field="o.partner_id.vat"/>
+            </p>
+        </t>
+        <t t-set="layout_document_title">
+            <span>Compte-rendu d'activité — </span>
+            <span t-field="o.name"/>
+        </t>
+
+        <t t-call="web.external_layout"
+           address="address"
+           layout_document_title="layout_document_title">
+            <div class="page">
+                <div class="oe_structure"/>
+
+                <h4 class="mb-3" t-field="o.title"/>
+
+                <!-- Bloc synthèse méta -->
+                <div class="row mb-4 pb-2 border-bottom" id="mission_informations">
+                    <div class="col-3">
+                        <strong class="d-block small text-muted">Consultant</strong>
+                        <span t-field="o.user_id.name"/>
+                    </div>
+                    <div class="col-2">
+                        <strong class="d-block small text-muted">Version Odoo</strong>
+                        <span t-field="o.odoo_version"/>
+                    </div>
+                    <div class="col-3">
+                        <strong class="d-block small text-muted">Période</strong>
+                        <span t-if="o.date_start" t-field="o.date_start"/>
+                        <t t-if="o.date_end"> → <span t-field="o.date_end"/></t>
+                    </div>
+                    <div class="col-2">
+                        <strong class="d-block small text-muted">Facturation</strong>
+                        <span t-field="o.billing_mode"/>
+                    </div>
+                    <div class="col-2" t-if="o.end_client_name">
+                        <strong class="d-block small text-muted">Client final</strong>
+                        <span t-field="o.end_client_name"/>
+                    </div>
+                </div>
+
+                <!-- Tableau des interventions -->
+                <table class="table table-sm table-borderless">
+                    <thead style="border-bottom: 2px solid #212529;">
+                        <tr>
+                            <th style="width: 13%;">Date</th>
+                            <th style="width: 15%;">Ticket / PR</th>
+                            <th style="width: 18%;">Domaine</th>
+                            <th>Intervention réalisée</th>
+                            <th class="text-end" style="width: 10%;">Jours</th>
+                            <th class="text-center" style="width: 11%;">Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <t t-foreach="o.line_ids" t-as="line">
+                            <tr class="border-bottom">
+                                <td><span t-field="line.date"/></td>
+                                <td><span t-field="line.ticket_ref"/></td>
+                                <td><span t-field="line.category"/></td>
+                                <td><span t-field="line.name"/></td>
+                                <td class="text-end">
+                                    <span t-field="line.days_spent" t-options='{"widget": "float", "precision": 2}'/>
+                                </td>
+                                <td class="text-center">
+                                    <span t-if="line.billable">Facturable</span>
+                                    <span t-else="" class="text-muted">Offert</span>
+                                </td>
+                            </tr>
+                        </t>
+                        <tr t-if="not o.line_ids">
+                            <td colspan="6" class="text-muted fst-italic py-3">
+                                Aucune intervention saisie sur cette mission.
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Récapitulatif financier -->
+                <div class="row justify-content-end mt-4" style="page-break-inside: avoid;">
+                    <div class="col-6">
+                        <table class="table table-sm">
+                            <tr>
+                                <td>Jours vendus</td>
+                                <td class="text-end">
+                                    <span t-field="o.budget_days" t-options='{"widget": "float", "precision": 2}'/> j
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Jours saisis (dont facturables)</td>
+                                <td class="text-end">
+                                    <span t-field="o.logged_days" t-options='{"widget": "float", "precision": 2}'/> j
+                                    (<span t-field="o.billable_days" t-options='{"widget": "float", "precision": 2}'/> j)
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>TJM HT</td>
+                                <td class="text-end">
+                                    <span t-field="o.daily_rate"
+                                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </td>
+                            </tr>
+                            <tr class="border-top fw-bold fs-5">
+                                <td>Total HT</td>
+                                <td class="text-end">
+                                    <span t-field="o.amount_total"
+                                          t-options='{"widget": "monetary", "display_currency": o.currency_id}'/>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Périmètre / notes -->
+                <div t-if="o.notes" class="mt-4" style="page-break-inside: avoid;">
+                    <h6>Périmètre &amp; livrables</h6>
+                    <p class="small" style="white-space: pre-line;" t-out="o.notes"/>
+                </div>
+
+                <!-- Zone de validation -->
+                <div class="row mt-5 pt-4 border-top" style="page-break-inside: avoid;">
+                    <div class="col-6">
+                        <strong class="small text-muted">Prestataire</strong>
+                        <p class="small mb-5" t-field="o.company_id.name"/>
+                        <div class="small text-muted">Date et signature :</div>
+                    </div>
+                    <div class="col-6">
+                        <strong class="small text-muted">Bon pour accord — Partenaire</strong>
+                        <p class="small mb-5" t-field="o.partner_id.name"/>
+                        <div class="small text-muted">Date et signature :</div>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_mission_cra">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="partner_mission.report_mission_cra_document" t-lang="o.partner_id.lang"/>
+            </t>
+        </t>
+    </template>
+</odoo>

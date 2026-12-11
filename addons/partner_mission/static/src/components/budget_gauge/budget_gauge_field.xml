@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="partner_mission.BudgetGaugeField">
+        <div class="o_mission_budget_gauge border rounded p-3 bg-view">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="fw-bold">Consommation budget</span>
+                    <span t-attf-class="badge rounded-pill {{ this.statusBadgeClass }}" t-out="this.rateLabel"/>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="small text-muted" t-out="this.summaryLabel"/>
+                    <button type="button"
+                            class="btn btn-sm btn-outline-secondary py-0 px-2"
+                            t-on-click="this.toggleMode">
+                        <t t-if="this.state.mode === 'days'">Voir en €</t>
+                        <t t-else="">Voir en jours</t>
+                    </button>
+                </div>
+            </div>
+            <div class="progress o_mission_budget_gauge_bar" role="progressbar"
+                 t-att-aria-valuenow="this.clampedRate" aria-valuemin="0" aria-valuemax="100">
+                <div t-attf-class="progress-bar {{ this.barClass }}"
+                     t-attf-style="width: {{ this.clampedRate }}%;"/>
+            </div>
+            <div class="d-flex justify-content-between small text-muted mt-1">
+                <span t-out="this.leftHint"/>
+                <span t-out="this.rightHint"/>
+            </div>
+        </div>
+    </t>
+</templates>
