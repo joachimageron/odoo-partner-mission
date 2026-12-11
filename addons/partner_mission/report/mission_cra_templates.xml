@@ -21,10 +21,10 @@
             <div class="page">
                 <div class="oe_structure"/>
 
-                <h4 class="mb-3" t-field="o.title"/>
+                <h4 class="mb-2" t-field="o.title"/>
 
                 <!-- Bloc synthèse méta -->
-                <div class="row mb-4 pb-2 border-bottom" id="mission_informations">
+                <div class="row mb-3 pb-2 border-bottom" id="mission_informations">
                     <div class="col-3">
                         <strong class="d-block small text-muted">Consultant</strong>
                         <span t-field="o.user_id.name"/>
@@ -84,10 +84,16 @@
                     </tbody>
                 </table>
 
-                <!-- Récapitulatif financier -->
-                <div class="row justify-content-end mt-4" style="page-break-inside: avoid;">
+                <!-- Périmètre (gauche) & récapitulatif financier (droite) -->
+                <div class="row mt-3" style="page-break-inside: avoid;">
+                    <div class="col-6 pe-4">
+                        <t t-if="o.notes">
+                            <h6 class="small text-uppercase text-muted fw-bold mb-1">Périmètre &amp; livrables</h6>
+                            <p class="small mb-0" style="white-space: pre-line;" t-out="o.notes"/>
+                        </t>
+                    </div>
                     <div class="col-6">
-                        <table class="table table-sm">
+                        <table class="table table-sm mb-0">
                             <tr>
                                 <td>Jours vendus</td>
                                 <td class="text-end">
@@ -119,22 +125,16 @@
                     </div>
                 </div>
 
-                <!-- Périmètre / notes -->
-                <div t-if="o.notes" class="mt-4" style="page-break-inside: avoid;">
-                    <h6>Périmètre &amp; livrables</h6>
-                    <p class="small" style="white-space: pre-line;" t-out="o.notes"/>
-                </div>
-
                 <!-- Zone de validation -->
-                <div class="row mt-5 pt-4 border-top" style="page-break-inside: avoid;">
+                <div class="row mt-4 pt-3 border-top" style="page-break-inside: avoid;">
                     <div class="col-6">
                         <strong class="small text-muted">Prestataire</strong>
-                        <p class="small mb-5" t-field="o.company_id.name"/>
+                        <p class="small mb-4" t-field="o.company_id.name"/>
                         <div class="small text-muted">Date et signature :</div>
                     </div>
                     <div class="col-6">
                         <strong class="small text-muted">Bon pour accord — Partenaire</strong>
-                        <p class="small mb-5" t-field="o.partner_id.name"/>
+                        <p class="small mb-4" t-field="o.partner_id.name"/>
                         <div class="small text-muted">Date et signature :</div>
                     </div>
                 </div>

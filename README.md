@@ -38,6 +38,12 @@ Dépôt de démonstration technique **Odoo 20** (licence `LGPL-3`) regroupant :
 - **Front-end OWL 3** (`static/src/components/budget_gauge/`) : widget `mission_budget_gauge` enregistré dans `registry.category("fields")`, avec jauge dynamique vert / orange / rouge et bascule réactive *Jours / €* via `proxy` et `useProps`.
 - **Tests automatisés** (`tests/test_partner_mission.py`) : suite `TransactionCase` vérifiant calculs, transitions d'état, contraintes SQL/ORM, isolation utilisateur (`AccessError`), isolation multi-sociétés (`check_company=True` + accès inter-sociétés) et rendu QWeb du CRA.
 
+### Aperçu du rapport QWeb PDF généré (CRA)
+
+<p align="center">
+  <img src="docs/cra-pdf.png" alt="Compte-rendu d'activité PDF généré par Odoo 20" width="680"/>
+</p>
+
 ## Ce que montre `connectors/json2-client`
 
 - Appels `POST /json/2/<modèle>/<méthode>` en `Bearer` avec `X-Odoo-Database`, timeout `AbortSignal.timeout`, et erreur typée `ErreurOdoo`.
